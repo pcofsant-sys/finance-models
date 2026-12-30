@@ -1,61 +1,1829 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>India Personal Financial Calculator (FY 2026–27)</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Inter Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    body { font-family: 'Inter', sans-serif; }
-    /* Smooth custom scrollbar for tables & tabs */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    .tab-btn.active {
-      background-color: #4f46e5;
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
-    }
-    .chart-container {
-      position: relative;
-      width: 100%;
-      height: 290px;
-    }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      opacity: 0.6;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India Personal Financial Calculator (FY 2026–27)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; background-color: #f8fafc; color: #0f172a; }
+        /* Hide scrollbars cleanly for horizontal tab navigation on mobile */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* Custom subtle number input styling */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { opacity: 0.5; }
+        .chart-container { position: relative; width: 100%; height: 290px; }
+        @media (min-width: 1024px) { .chart-container { height: 320px; } }
+    </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased">
 
-  <!-- ==================== TOP NAVIGATION BAR ==================== -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-          ₹
-        </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
-            FinModel India <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 align-middle ml-1">FY 2026–27</span>
-          </h1>
-          <p class="text-xs text-slate-500">Personal Financial Modeller • INR (en-IN) • Zero Hardcoded Assumptions</p>
-        </div>
-      </div>
+    <!-- =====================================================================
+         TOP HEADER & NAVIGATION BAR
+    ====================================================================== -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+                <!-- Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+                        ₹
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+                            India Personal Finance Modeller
+                        </h1>
+                        <p class="text-xs text-slate-500 font-medium">
+                            FY 2026–27 Tax Rules &bull; INR (en-IN) &bull; Live Reactive Engine
+                        </p>
+                    </div>
+                </div>
 
-      <div class="flex items-center gap-2">
-        <button id="btn-open-assumptions" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-indigo-300 transition shadow-sm">
-          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          <span>Global Assumptions &amp; Tax</span>
-        </button>
-        <button id="btn-reset-defaults" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button id="btn-reset-defaults" type="button"
+                        class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span>Reset Worked Examples</span>
+                    </button>
+                    <button id="btn-open-assumptions" type="button"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <span>Global Assumptions &amp; Tax</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 7-Tab Navigation Bar -->
+            <nav id="main-tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px pt-1" aria-label="Calculator Modules">
+                <!-- Tabs injected by JS -->
+            </nav>
+        </div>
+    </header>
+
+    <!-- Toast Notification Banner (No alert() used) -->
+    <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transition-all">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toast-message">Updated</span>
+    </div>
+
+    <!-- =====================================================================
+         MAIN CONTENT CONTAINER
+    ====================================================================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- Active Module Root -->
+        <div id="app-root"></div>
+    </main>
+
+    <!-- =====================================================================
+         GLOBAL ASSUMPTIONS & FY 2026-27 TAX SETTINGS MODAL
+    ====================================================================== -->
+    <div id="assumptions-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity" id="assumptions-backdrop"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
+                    <div>
+                        <h2 id="modal-title" class="text-lg font-bold text-slate-900">Global Assumptions &amp; FY 2026–27 Tax Rules</h2>
+                        <p class="text-xs text-slate-500">Every rate, slab, rebate, cess, and inflation figure is editable here—zero hardcoded numbers in formulas.</p>
+                    </div>
+                    <button id="btn-close-assumptions" type="button" class="p-2 rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-800 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div id="assumptions-body" class="p-6 max-h-[75vh] overflow-y-auto space-y-6">
+                    <!-- Dynamically populated -->
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="flex items-center justify-between px-6 py-4 bg-slate-50 border-t border-slate-200">
+                    <span class="text-xs text-slate-500">Changes recalculate all 6 modules immediately.</span>
+                    <button id="btn-done-assumptions" type="button" class="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl cursor-pointer">
+                        Done
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         FOOTER
+    ====================================================================== -->
+    <footer class="border-t border-slate-200 bg-white mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span>India Personal Financial Calculator &bull; Built for FY 2026–27 Planning</span>
+            <span>For educational &amp; financial modelling purposes. Verify tax filings with a qualified CA.</span>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         APPLICATION LOGIC (STRICT SEPARATION: STATE -> PURE ENGINE -> UI)
+    ====================================================================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        /* =====================================================================
+           1. FORMATTING & VALIDATION HELPERS
+        ===================================================================== */
+        const inrFormatter = new Intl.NumberFormat('en-IN', {
+            style: 'currency',
+            currency: 'INR',
+            maximumFractionDigits: 0
+        });
+
+        function formatINR(val) {
+            if (!Number.isFinite(val)) return '₹0';
+            return inrFormatter.format(Math.round(val));
+        }
+
+        function formatCompactINR(val) {
+            if (!Number.isFinite(val)) return '₹0';
+            const sign = val < 0 ? '-' : '';
+            const abs = Math.abs(val);
+            if (abs >= 1e7) return `${sign}₹${(abs / 1e7).toFixed(2)} Cr`;
+            if (abs >= 1e5) return `${sign}₹${(abs / 1e5).toFixed(2)} L`;
+            return formatINR(val);
+        }
+
+        function formatPct(val, decimals = 1) {
+            if (!Number.isFinite(val)) return '0.0%';
+            return `${val.toFixed(decimals)}%`;
+        }
+
+        function safeNum(val, fallback = 0) {
+            const n = parseFloat(val);
+            return Number.isFinite(n) ? n : fallback;
+        }
+
+        function deepClone(obj) {
+            return JSON.parse(JSON.stringify(obj));
+        }
+
+        /* =====================================================================
+           2. DEFAULT STATE (ALL ASSUMPTIONS + WORKED EXAMPLES)
+        ===================================================================== */
+        const DEFAULT_STATE = {
+            activeTab: 'dashboard',
+            assumptions: {
+                generalInflation: 6.0,
+                ltcgRate: 12.5,
+                ltcgExemption: 125000,
+                cessRate: 4.0,
+                newRegime: {
+                    stdDeduction: 75000,
+                    rebateLimit: 1200000,
+                    maxRebate: 60000,
+                    slabs: [
+                        { upTo: 400000, rate: 0 },
+                        { upTo: 800000, rate: 5 },
+                        { upTo: 1200000, rate: 10 },
+                        { upTo: 1600000, rate: 15 },
+                        { upTo: 2000000, rate: 20 },
+                        { upTo: 2400000, rate: 25 },
+                        { upTo: Infinity, rate: 30 }
+                    ],
+                    surcharge: [
+                        { above: 20000000, rate: 25 },
+                        { above: 10000000, rate: 15 },
+                        { above: 5000000, rate: 10 }
+                    ]
+                },
+                oldRegime: {
+                    stdDeduction: 50000,
+                    rebateLimit: 500000,
+                    maxRebate: 12500,
+                    slabs: [
+                        { upTo: 250000, rate: 0 },
+                        { upTo: 500000, rate: 5 },
+                        { upTo: 1000000, rate: 20 },
+                        { upTo: Infinity, rate: 30 }
+                    ],
+                    surcharge: [
+                        { above: 50000000, rate: 37 },
+                        { above: 20000000, rate: 25 },
+                        { above: 10000000, rate: 15 },
+                        { above: 5000000, rate: 10 }
+                    ]
+                }
+            },
+            loan: {
+                principal: 5000000,
+                annualRate: 8.5,
+                tenureYears: 20,
+                monthlyPrepay: 5000,
+                lumpSumPrepay: 0,
+                lumpSumMonth: 12,
+                scheduleView: 'yearly' // 'yearly' | 'monthly'
+            },
+            investment: {
+                lumpSum: 200000,
+                monthlySip: 25000,
+                annualReturn: 12.0,
+                years: 15,
+                stepUpPct: 10.0,
+                applyLtcg: true
+            },
+            retirement: {
+                currentAge: 30,
+                retirementAge: 60,
+                lifeExpectancy: 85,
+                currentMonthlyExpense: 60000,
+                existingCorpus: 500000,
+                preRetReturn: 11.0,
+                postRetReturn: 7.5,
+                inflationOverride: 6.0
+            },
+            budget: {
+                grossSalary: 1800000,
+                otherIncome: 0,
+                regime: 'new', // 'new' | 'old'
+                oldDeductions: {
+                    sec80C: 150000,
+                    sec80D: 25000,
+                    hra: 0,
+                    sec24b: 0
+                },
+                expenses: {
+                    housing: 30000,
+                    groceries: 18000,
+                    lifestyle: 15000,
+                    transport: 12000,
+                    insuranceEmi: 20000
+                }
+            },
+            netWorth: {
+                projectionYears: 10,
+                assets: [
+                    { id: 'a1', name: 'Cash & Fixed Deposits', value: 300000, growthRate: 6.0 },
+                    { id: 'a2', name: 'Equity & Mutual Funds', value: 800000, growthRate: 12.0 },
+                    { id: 'a3', name: 'EPF / PPF / Debt', value: 400000, growthRate: 8.0 },
+                    { id: 'a4', name: 'Real Estate', value: 6000000, growthRate: 6.0 }
+                ],
+                liabilities: [
+                    { id: 'l1', name: 'Home Loan', value: 4500000, paydownRate: 8.0 },
+                    { id: 'l2', name: 'Car Loan', value: 500000, paydownRate: 20.0 }
+                ]
+            },
+            scenarios: {
+                conservative: { label: 'Conservative', annualReturn: 8.0, inflation: 7.0, stepUpPct: 5.0 },
+                base:         { label: 'Base Case',    annualReturn: 12.0, inflation: 6.0, stepUpPct: 10.0 },
+                optimistic:   { label: 'Optimistic',   annualReturn: 15.0, inflation: 5.0, stepUpPct: 12.0 }
+            }
+        };
+
+        let state = deepClone(DEFAULT_STATE);
+        let chartInstances = {};
+
+        /* =====================================================================
+           3. PURE FINANCIAL CALCULATION ENGINE (NO HARDCODED NUMBERS)
+        ===================================================================== */
+        const FinancialEngine = {
+
+            /**
+             * MODULE 4 (CORE): INDIA FY 2026-27 INCOME TAX ENGINE
+             * Computes slab-by-slab tax, Section 87A rebate, marginal relief, surcharge & cess.
+             */
+            calculateIndiaTax(grossSalary, otherIncome, regime, oldDeductions, assumptions) {
+                const totalGross = Math.max(0, grossSalary) + Math.max(0, otherIncome);
+                const cfg = regime === 'old' ? assumptions.oldRegime : assumptions.newRegime;
+
+                // Standard deduction applies only against salary income
+                const stdDed = Math.min(Math.max(0, grossSalary), Math.max(0, cfg.stdDeduction));
+                let chapter6A = 0;
+                if (regime === 'old' && oldDeductions) {
+                    chapter6A = Math.max(0, oldDeductions.sec80C) +
+                                Math.max(0, oldDeductions.sec80D) +
+                                Math.max(0, oldDeductions.hra) +
+                                Math.max(0, oldDeductions.sec24b);
+                }
+
+                const taxableIncome = Math.max(0, totalGross - stdDed - chapter6A);
+
+                // Slab-by-slab calculation
+                let prevLimit = 0;
+                let slabTax = 0;
+                const slabBreakdown = [];
+
+                for (const slab of cfg.slabs) {
+                    const upper = slab.upTo === null || slab.upTo === undefined ? Infinity : slab.upTo;
+                    if (taxableIncome > prevLimit) {
+                        const slice = Math.min(taxableIncome, upper) - prevLimit;
+                        const taxForSlice = slice * (slab.rate / 100);
+                        slabTax += taxForSlice;
+                        slabBreakdown.push({
+                            range: upper === Infinity ? `Above ${formatCompactINR(prevLimit)}` : `${formatCompactINR(prevLimit)} – ${formatCompactINR(upper)}`,
+                            rate: slab.rate,
+                            taxableSlice: slice,
+                            tax: taxForSlice
+                        });
+                    }
+                    prevLimit = upper;
+                }
+
+                // Section 87A Rebate & Marginal Relief (New Regime)
+                let rebate = 0;
+                let marginalRelief = 0;
+                if (taxableIncome <= cfg.rebateLimit) {
+                    rebate = Math.min(slabTax, cfg.maxRebate);
+                } else if (regime === 'new') {
+                    // Marginal relief: tax before cess cannot exceed (taxableIncome - rebateLimit)
+                    const excessIncome = taxableIncome - cfg.rebateLimit;
+                    if (slabTax > excessIncome) {
+                        marginalRelief = slabTax - excessIncome;
+                    }
+                }
+
+                const taxAfterRebate = Math.max(0, slabTax - rebate - marginalRelief);
+
+                // Surcharge
+                let surchargeRate = 0;
+                for (const sc of cfg.surcharge) {
+                    if (taxableIncome > sc.above) {
+                        surchargeRate = sc.rate;
+                        break;
+                    }
+                }
+                const surcharge = taxAfterRebate * (surchargeRate / 100);
+
+                // Health & Education Cess
+                const cess = (taxAfterRebate + surcharge) * (assumptions.cessRate / 100);
+                const totalTax = taxAfterRebate + surcharge + cess;
+                const effectiveTaxRate = totalGross > 0 ? (totalTax / totalGross) * 100 : 0;
+
+                return {
+                    totalGross,
+                    stdDed,
+                    chapter6A,
+                    taxableIncome,
+                    slabBreakdown,
+                    slabTax,
+                    rebate,
+                    marginalRelief,
+                    surchargeRate,
+                    surcharge,
+                    cess,
+                    totalTax,
+                    monthlyTax: totalTax / 12,
+                    netAnnualIncome: totalGross - totalTax,
+                    netMonthlyIncome: (totalGross - totalTax) / 12,
+                    effectiveTaxRate
+                };
+            },
+
+            /**
+             * MODULE 1: LOAN / EMI & PREPAYMENT ENGINE
+             * Handles 0% interest rate and prepayment exceeding remaining balance.
+             */
+            calculateLoan(inputs) {
+                const P = Math.max(0, inputs.principal);
+                const annualRate = Math.max(0, inputs.annualRate);
+                const tenureMonths = Math.max(1, Math.round(inputs.tenureYears * 12));
+                const r = annualRate / 12 / 100;
+
+                // Standard EMI formula with 0% interest edge-case
+                let emi = 0;
+                if (P === 0) {
+                    emi = 0;
+                } else if (r === 0) {
+                    emi = P / tenureMonths;
+                } else {
+                    const factor = Math.pow(1 + r, tenureMonths);
+                    emi = (P * r * factor) / (factor - 1);
+                }
+
+                // Baseline simulation (no prepayment)
+                const baseTotalPayment = emi * tenureMonths;
+                const baseTotalInterest = Math.max(0, baseTotalPayment - P);
+
+                // Prepayment simulation (month-by-month amortisation)
+                let balance = P;
+                let totalInterestWithPrepay = 0;
+                let totalPrepaid = 0;
+                let monthsTaken = 0;
+                const monthlySchedule = [];
+                const yearlyMap = new Map();
+
+                const monthlyPrepay = Math.max(0, inputs.monthlyPrepay);
+                const lumpSumPrepay = Math.max(0, inputs.lumpSumPrepay);
+                const lumpSumMonth = Math.max(1, Math.round(inputs.lumpSumMonth));
+
+                for (let m = 1; m <= tenureMonths && balance > 0.01; m++) {
+                    const interestForMonth = balance * r;
+                    let principalFromEmi = emi - interestForMonth;
+                    if (principalFromEmi > balance) {
+                        principalFromEmi = balance;
+                    }
+                    balance -= principalFromEmi;
+
+                    // Apply monthly extra prepayment + optional one-time lump-sum prepayment
+                    let extra = monthlyPrepay + (m === lumpSumMonth ? lumpSumPrepay : 0);
+                    if (extra > balance) {
+                        extra = balance; // Edge case: cap prepayment at remaining balance
+                    }
+                    balance -= extra;
+
+                    totalInterestWithPrepay += interestForMonth;
+                    totalPrepaid += extra;
+                    monthsTaken = m;
+
+                    const yearNum = Math.ceil(m / 12);
+                    monthlySchedule.push({
+                        period: m,
+                        year: yearNum,
+                        emiPaid: interestForMonth + principalFromEmi,
+                        interest: interestForMonth,
+                        principal: principalFromEmi,
+                        prepayment: extra,
+                        closingBalance: Math.max(0, balance)
+                    });
+
+                    if (!yearlyMap.has(yearNum)) {
+                        yearlyMap.set(yearNum, {
+                            period: yearNum,
+                            interest: 0,
+                            principal: 0,
+                            prepayment: 0,
+                            closingBalance: 0
+                        });
+                    }
+                    const yObj = yearlyMap.get(yearNum);
+                    yObj.interest += interestForMonth;
+                    yObj.principal += principalFromEmi;
+                    yObj.prepayment += extra;
+                    yObj.closingBalance = Math.max(0, balance);
+                }
+
+                const yearlySchedule = Array.from(yearlyMap.values());
+                const interestSaved = Math.max(0, baseTotalInterest - totalInterestWithPrepay);
+                const monthsSaved = Math.max(0, tenureMonths - monthsTaken);
+
+                return {
+                    emi,
+                    tenureMonths,
+                    baseTotalInterest,
+                    baseTotalPayment,
+                    totalInterestWithPrepay,
+                    totalPaymentWithPrepay: P + totalInterestWithPrepay,
+                    totalPrepaid,
+                    interestSaved,
+                    monthsTaken,
+                    monthsSaved,
+                    monthlySchedule,
+                    yearlySchedule
+                };
+            },
+
+            /**
+             * MODULE 2: INVESTMENTS (LUMP SUM + STEP-UP SIP + LTCG)
+             * Handles 0% return rate and 0% step-up cleanly.
+             */
+            calculateInvestment(inputs, assumptions) {
+                const lumpSum = Math.max(0, inputs.lumpSum);
+                const initialSip = Math.max(0, inputs.monthlySip);
+                const annualReturn = Math.max(0, inputs.annualReturn);
+                const years = Math.max(1, Math.round(inputs.years));
+                const stepUp = Math.max(0, inputs.stepUpPct) / 100;
+                const rMonth = annualReturn / 12 / 100;
+                const inflation = Math.max(0, assumptions.generalInflation) / 100;
+
+                let balance = lumpSum;
+                let totalInvested = lumpSum;
+                let currentSip = initialSip;
+                const yearlySeries = [];
+
+                for (let y = 1; y <= years; y++) {
+                    for (let m = 1; m <= 12; m++) {
+                        // SIP invested at start of month (standard SIP convention)
+                        balance = (balance + currentSip) * (1 + rMonth);
+                        totalInvested += currentSip;
+                    }
+                    yearlySeries.push({
+                        year: y,
+                        invested: totalInvested,
+                        value: balance,
+                        gains: Math.max(0, balance - totalInvested)
+                    });
+                    currentSip = currentSip * (1 + stepUp);
+                }
+
+                const grossFV = balance;
+                const totalGains = Math.max(0, grossFV - totalInvested);
+
+                // Equity LTCG Tax (editable rate, exemption, cess)
+                let ltcgTax = 0;
+                if (inputs.applyLtcg && totalGains > assumptions.ltcgExemption) {
+                    const taxableGain = totalGains - assumptions.ltcgExemption;
+                    const baseLtcg = taxableGain * (assumptions.ltcgRate / 100);
+                    ltcgTax = baseLtcg * (1 + assumptions.cessRate / 100);
+                }
+
+                const postTaxFV = grossFV - ltcgTax;
+                const realFV = postTaxFV / Math.pow(1 + inflation, years);
+
+                return {
+                    totalInvested,
+                    totalGains,
+                    grossFV,
+                    ltcgTax,
+                    postTaxFV,
+                    realFV,
+                    yearlySeries
+                };
+            },
+
+            /**
+             * MODULE 3: RETIREMENT PLANNER
+             * Handles invalid age ranges and 0% real return post-retirement.
+             */
+            calculateRetirement(inputs) {
+                const currentAge = Math.max(18, Math.round(inputs.currentAge));
+                const retirementAge = Math.round(inputs.retirementAge);
+                const lifeExpectancy = Math.round(inputs.lifeExpectancy);
+
+                // Validation flags
+                const errors = [];
+                if (retirementAge <= currentAge) errors.push('Retirement age must be greater than current age.');
+                if (lifeExpectancy <= retirementAge) errors.push('Life expectancy must be greater than retirement age.');
+
+                const yearsToRetire = Math.max(1, retirementAge - currentAge);
+                const yearsInRetirement = Math.max(1, lifeExpectancy - retirementAge);
+
+                const inf = Math.max(0, inputs.inflationOverride) / 100;
+                const preRet = Math.max(0, inputs.preRetReturn) / 100;
+                const postRet = Math.max(0, inputs.postRetReturn) / 100;
+
+                const currentMonthlyExp = Math.max(0, inputs.currentMonthlyExpense);
+                const existingCorpus = Math.max(0, inputs.existingCorpus);
+
+                // 1. Monthly & Annual expense at retirement age
+                const monthlyExpAtRet = currentMonthlyExp * Math.pow(1 + inf, yearsToRetire);
+                const annualExpAtRet = monthlyExpAtRet * 12;
+
+                // 2. Real return during retirement: (1 + postRet) / (1 + inf) - 1
+                const realPostRet = ((1 + postRet) / (1 + inf)) - 1;
+
+                // 3. Target Corpus Needed at Retirement (PV of growing annuity due)
+                let corpusNeeded = 0;
+                if (Math.abs(realPostRet) < 1e-6) {
+                    // Edge case: 0% real return
+                    corpusNeeded = annualExpAtRet * yearsInRetirement;
+                } else {
+                    corpusNeeded = annualExpAtRet * ((1 - Math.pow(1 + realPostRet, -yearsInRetirement)) / realPostRet) * (1 + realPostRet);
+                }
+
+                // 4. Future value of existing retirement corpus
+                const fvExisting = existingCorpus * Math.pow(1 + preRet, yearsToRetire);
+                const netGap = Math.max(0, corpusNeeded - fvExisting);
+
+                // 5. Required Monthly SIP today to bridge netGap
+                const monthsToRetire = yearsToRetire * 12;
+                const rMonth = preRet / 12;
+                let requiredSip = 0;
+                if (netGap > 0) {
+                    if (rMonth === 0) {
+                        requiredSip = netGap / monthsToRetire;
+                    } else {
+                        // Future value of annuity due factor
+                        const fvFactor = ((Math.pow(1 + rMonth, monthsToRetire) - 1) / rMonth) * (1 + rMonth);
+                        requiredSip = netGap / fvFactor;
+                    }
+                }
+
+                // 6. Build Accumulation + Drawdown trajectory by age
+                const trajectory = [];
+                let bal = existingCorpus;
+                for (let age = currentAge; age <= lifeExpectancy; age++) {
+                    trajectory.push({ age, balance: Math.max(0, bal) });
+                    if (age < retirementAge) {
+                        for (let m = 0; m < 12; m++) {
+                            bal = (bal + requiredSip) * (1 + rMonth);
+                        }
+                    } else {
+                        const yrIdx = age - retirementAge;
+                        const annualWithdrawal = annualExpAtRet * Math.pow(1 + inf, yrIdx);
+                        bal = (bal - annualWithdrawal) * (1 + postRet);
+                    }
+                }
+
+                return {
+                    errors,
+                    yearsToRetire,
+                    yearsInRetirement,
+                    monthlyExpAtRet,
+                    realPostRetPct: realPostRet * 100,
+                    corpusNeeded,
+                    fvExisting,
+                    netGap,
+                    requiredSip,
+                    trajectory
+                };
+            },
+
+            /**
+             * MODULE 4: BUDGET & CASH FLOW
+             */
+            calculateBudget(inputs, assumptions) {
+                const tax = this.calculateIndiaTax(
+                    inputs.grossSalary,
+                    inputs.otherIncome,
+                    inputs.regime,
+                    inputs.oldDeductions,
+                    assumptions
+                );
+
+                const exp = inputs.expenses;
+                const totalMonthlyExpenses =
+                    Math.max(0, exp.housing) +
+                    Math.max(0, exp.groceries) +
+                    Math.max(0, exp.lifestyle) +
+                    Math.max(0, exp.transport) +
+                    Math.max(0, exp.insuranceEmi);
+
+                const monthlySurplus = tax.netMonthlyIncome - totalMonthlyExpenses;
+                const savingsRate = tax.netMonthlyIncome > 0
+                    ? (monthlySurplus / tax.netMonthlyIncome) * 100
+                    : 0;
+
+                return {
+                    tax,
+                    totalMonthlyExpenses,
+                    monthlySurplus,
+                    annualSurplus: monthlySurplus * 12,
+                    savingsRate,
+                    isDeficit: monthlySurplus < 0
+                };
+            },
+
+            /**
+             * MODULE 5: NET WORTH & N-YEAR PROJECTION
+             */
+            calculateNetWorth(inputs) {
+                const years = Math.max(1, Math.min(40, Math.round(inputs.projectionYears)));
+                const curAssets = inputs.assets.reduce((s, a) => s + Math.max(0, a.value), 0);
+                const curLiabs = inputs.liabilities.reduce((s, l) => s + Math.max(0, l.value), 0);
+                const currentNetWorth = curAssets - curLiabs;
+                const debtToAssetRatio = curAssets > 0 ? (curLiabs / curAssets) * 100 : 0;
+
+                const series = [];
+                for (let y = 0; y <= years; y++) {
+                    let aSum = 0;
+                    for (const a of inputs.assets) {
+                        aSum += Math.max(0, a.value) * Math.pow(1 + (a.growthRate / 100), y);
+                    }
+                    let lSum = 0;
+                    for (const l of inputs.liabilities) {
+                        // Linear/compounding paydown capped at 0
+                        const factor = Math.max(0, 1 - (Math.max(0, l.paydownRate) / 100));
+                        lSum += Math.max(0, l.value) * Math.pow(factor, y);
+                    }
+                    series.push({
+                        year: y,
+                        assets: aSum,
+                        liabilities: lSum,
+                        netWorth: aSum - lSum
+                    });
+                }
+
+                const projected = series[series.length - 1];
+                return {
+                    years,
+                    currentAssets: curAssets,
+                    currentLiabilities: curLiabs,
+                    currentNetWorth,
+                    debtToAssetRatio,
+                    projectedAssets: projected.assets,
+                    projectedLiabilities: projected.liabilities,
+                    projectedNetWorth: projected.netWorth,
+                    series
+                };
+            },
+
+            /**
+             * MODULE 6: SCENARIO COMPARISON (CONSERVATIVE / BASE / OPTIMISTIC)
+             */
+            calculateScenarios(stateObj) {
+                const results = {};
+                const keys = ['conservative', 'base', 'optimistic'];
+                for (const key of keys) {
+                    const sc = stateObj.scenarios[key];
+                    const scAssumptions = { ...stateObj.assumptions, generalInflation: sc.inflation };
+
+                    // 1. Investment under scenario
+                    const invRes = this.calculateInvestment({
+                        ...stateObj.investment,
+                        annualReturn: sc.annualReturn,
+                        stepUpPct: sc.stepUpPct
+                    }, scAssumptions);
+
+                    // 2. Retirement under scenario (pre-ret return = scenario return, inflation = scenario inflation)
+                    const retRes = this.calculateRetirement({
+                        ...stateObj.retirement,
+                        preRetReturn: sc.annualReturn,
+                        inflationOverride: sc.inflation
+                    });
+
+                    // 3. Net Worth under scenario (scale equity growth to scenario return)
+                    const nwInputs = {
+                        ...stateObj.netWorth,
+                        assets: stateObj.netWorth.assets.map(a =>
+                            a.name.toLowerCase().includes('equity') ? { ...a, growthRate: sc.annualReturn } : a
+                        )
+                    };
+                    const nwRes = this.calculateNetWorth(nwInputs);
+
+                    results[key] = {
+                        label: sc.label,
+                        assumptions: sc,
+                        investmentPostTaxFV: invRes.postTaxFV,
+                        retirementCorpus: retRes.corpusNeeded,
+                        retirementSip: retRes.requiredSip,
+                        projectedNetWorth: nwRes.projectedNetWorth
+                    };
+                }
+                return results;
+            }
+        };
+
+        /* =====================================================================
+           4. UI HELPERS & CHART MANAGEMENT
+        ===================================================================== */
+        const TABS = [
+            { id: 'dashboard',  label: 'Summary Dashboard' },
+            { id: 'loan',       label: '1. Loan / EMI' },
+            { id: 'investment', label: '2. Investments' },
+            { id: 'retirement', label: '3. Retirement' },
+            { id: 'budget',     label: '4. Budget & Tax' },
+            { id: 'networth',   label: '5. Net Worth' },
+            { id: 'scenarios',  label: '6. Scenarios' }
+        ];
+
+        function showToast(msg) {
+            const el = document.getElementById('toast-banner');
+            document.getElementById('toast-message').textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        function destroyCharts() {
+            Object.values(chartInstances).forEach(ch => {
+                if (ch && typeof ch.destroy === 'function') ch.destroy();
+            });
+            chartInstances = {};
+        }
+
+        function renderFormulaBox(title, items) {
+            return `
+                <details class="group bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden mt-6">
+                    <summary class="flex items-center justify-between px-5 py-3.5 cursor-pointer select-none font-semibold text-sm text-slate-800 hover:bg-slate-100 transition">
+                        <span class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            How This Formula Works (Plain Language): ${title}
+                        </span>
+                        <svg class="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </summary>
+                    <div class="px-5 py-4 border-t border-slate-200 bg-white space-y-2.5 text-sm text-slate-600 leading-relaxed">
+                        ${items.map(i => `<p><strong class="text-slate-900">${i.term}:</strong> ${i.desc}</p>`).join('')}
+                    </div>
+                </details>
+            `;
+        }
+
+        function kpiCard(label, value, subtext = '', accent = 'slate') {
+            const colors = {
+                indigo:  'border-indigo-200 bg-indigo-50/40 text-indigo-700',
+                emerald: 'border-emerald-200 bg-emerald-50/40 text-emerald-700',
+                rose:    'border-rose-200 bg-rose-50/40 text-rose-700',
+                amber:   'border-amber-200 bg-amber-50/40 text-amber-700',
+                slate:   'border-slate-200 bg-white text-slate-900'
+            };
+            const valColor = accent === 'slate' ? 'text-slate-900' : colors[accent].split(' ')[2];
+            return `
+                <div class="rounded-2xl border p-4 shadow-2xs ${colors[accent].split(' ').slice(0,2).join(' ')}">
+                    <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">${label}</div>
+                    <div class="mt-1.5 text-xl sm:text-2xl font-extrabold ${valColor} tracking-tight">${value}</div>
+                    ${subtext ? `<div class="mt-1 text-xs text-slate-500">${subtext}</div>` : ''}
+                </div>
+            `;
+        }
+
+        function numberField(id, label, value, opts = {}) {
+            const { prefix = '', suffix = '', step = '1', min = '0', max = '' } = opts;
+            return `
+                <div>
+                    <label for="${id}" class="block text-xs font-semibold text-slate-700 mb-1">${label}</label>
+                    <div class="relative flex items-center">
+                        ${prefix ? `<span class="absolute left-3 text-xs font-semibold text-slate-400 pointer-events-none">${prefix}</span>` : ''}
+                        <input id="${id}" type="number" value="${value}" step="${step}" min="${min}" ${max !== '' ? `max="${max}"` : ''}
+                            class="w-full rounded-xl border border-slate-300 bg-white py-2 text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition ${prefix ? 'pl-7' : 'pl-3'} ${suffix ? 'pr-9' : 'pr-3'}">
+                        ${suffix ? `<span class="absolute right-3 text-xs font-semibold text-slate-400 pointer-events-none">${suffix}</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+           5. RENDERERS FOR ALL 7 TABS
+        ===================================================================== */
+        function renderTabs() {
+            const nav = document.getElementById('main-tabs');
+            nav.innerHTML = TABS.map(t => {
+                const active = state.activeTab === t.id;
+                return `
+                    <button type="button" data-tab="${t.id}"
+                        class="whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition cursor-pointer ${
+                            active
+                                ? 'border-indigo-600 text-indigo-600'
+                                : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+                        }">
+                        ${t.label}
+                    </button>
+                `;
+            }).join('');
+
+            nav.querySelectorAll('button[data-tab]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.activeTab = btn.dataset.tab;
+                    renderAll();
+                });
+            });
+        }
+
+        /* --- TAB 0: SUMMARY DASHBOARD --- */
+        function renderDashboard(root) {
+            const budget = FinancialEngine.calculateBudget(state.budget, state.assumptions);
+            const loan = FinancialEngine.calculateLoan(state.loan);
+            const inv = FinancialEngine.calculateInvestment(state.investment, state.assumptions);
+            const ret = FinancialEngine.calculateRetirement(state.retirement);
+            const nw = FinancialEngine.calculateNetWorth(state.netWorth);
+            const sc = FinancialEngine.calculateScenarios(state);
+
+            root.innerHTML = `
+                <div class="space-y-6">
+                    <!-- Executive Banner -->
+                    <div class="bg-gradient-to-r from-indigo-600 to-indigo-800 rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-block px-2.5 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide mb-2">
+                                FY 2026–27 LIVE FINANCIAL SNAPSHOT
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Executive Financial Summary</h2>
+                            <p class="text-indigo-100 text-sm mt-1">
+                                Aggregated live from all 6 modules. Tax Regime: <strong>${state.budget.regime === 'new' ? 'New Regime (FY 2026–27)' : 'Old Regime'}</strong> &bull; General Inflation: <strong>${state.assumptions.generalInflation}%</strong>.
+                            </p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-xl p-4 min-w-[210px]">
+                            <div class="text-xs text-indigo-100 font-medium">Projected ${nw.years}-Year Net Worth</div>
+                            <div class="text-2xl font-extrabold mt-0.5">${formatCompactINR(nw.projectedNetWorth)}</div>
+                            <div class="text-xs text-emerald-300 font-semibold mt-0.5">Today: ${formatCompactINR(nw.currentNetWorth)}</div>
+                        </div>
+                    </div>
+
+                    ${budget.isDeficit ? `
+                        <div class="bg-rose-50 border border-rose-300 text-rose-800 rounded-2xl p-4 flex items-center gap-3">
+                            <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            <div class="text-sm"><strong>Negative Monthly Cash Flow Alert:</strong> Your monthly expenses exceed net take-home pay by <strong>${formatINR(Math.abs(budget.monthlySurplus))}</strong>. Review the Budget &amp; Tax tab.</div>
+                        </div>
+                    ` : ''}
+
+                    <!-- 6 Executive KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${kpiCard('Monthly Net Cash Flow', formatINR(budget.monthlySurplus), `Savings Rate: ${formatPct(budget.savingsRate)} of ${formatINR(budget.tax.netMonthlyIncome)} take-home`, budget.isDeficit ? 'rose' : 'emerald')}
+                        ${kpiCard('FY 2026–27 Annual Tax', formatINR(budget.tax.totalTax), `Effective Rate: ${formatPct(budget.tax.effectiveTaxRate)} (${formatINR(budget.tax.monthlyTax)}/mo)`, 'amber')}
+                        ${kpiCard('Loan EMI & Prepay Savings', formatINR(loan.emi) + '/mo', `Interest Saved: ${formatCompactINR(loan.interestSaved)} (${loan.monthsSaved} mos saved)`, 'indigo')}
+                        ${kpiCard(`Post-Tax Investment (${state.investment.years}Y)`, formatCompactINR(inv.postTaxFV), `Invested: ${formatCompactINR(inv.totalInvested)} | LTCG Tax: ${formatCompactINR(inv.ltcgTax)}`, 'emerald')}
+                        ${kpiCard(`Retirement Target (Age ${state.retirement.retirementAge})`, formatCompactINR(ret.corpusNeeded), `Required SIP Today: ${formatINR(ret.requiredSip)}/mo`, 'indigo')}
+                        ${kpiCard(`Net Worth (${nw.years}-Yr Projection)`, formatCompactINR(nw.projectedNetWorth), `Current: ${formatCompactINR(nw.currentNetWorth)} | Debt/Asset: ${formatPct(nw.debtToAssetRatio)}`, 'slate')}
+                    </div>
+
+                    <!-- 3 Dashboard Charts -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                            <h3 class="text-sm font-bold text-slate-800 mb-3">Monthly Cash Flow Breakdown</h3>
+                            <div class="chart-container"><canvas id="dash-chart-cashflow"></canvas></div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                            <h3 class="text-sm font-bold text-slate-800 mb-3">${nw.years}-Year Net Worth Trajectory</h3>
+                            <div class="chart-container"><canvas id="dash-chart-networth"></canvas></div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                            <h3 class="text-sm font-bold text-slate-800 mb-3">Scenario Comparison (Post-Tax FV)</h3>
+                            <div class="chart-container"><canvas id="dash-chart-scenarios"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Chart 1: Monthly Cash Flow
+            chartInstances.dashCash = new Chart(document.getElementById('dash-chart-cashflow'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Monthly Tax', 'Monthly Expenses', 'Monthly Surplus'],
+                    datasets: [{
+                        data: [
+                            Math.round(budget.tax.monthlyTax),
+                            Math.round(budget.totalMonthlyExpenses),
+                            Math.max(0, Math.round(budget.monthlySurplus))
+                        ],
+                        backgroundColor: ['#f59e0b', '#e11d48', '#10b981'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+                }
+            });
+
+            // Chart 2: Net Worth Trajectory
+            chartInstances.dashNW = new Chart(document.getElementById('dash-chart-networth'), {
+                type: 'line',
+                data: {
+                    labels: nw.series.map(d => `Yr ${d.year}`),
+                    datasets: [
+                        { label: 'Net Worth', data: nw.series.map(d => Math.round(d.netWorth)), borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,0.1)', fill: true, tension: 0.3 },
+                        { label: 'Liabilities', data: nw.series.map(d => Math.round(d.liabilities)), borderColor: '#e11d48', borderDash: [4, 4], tension: 0.3 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+                    scales: { y: { ticks: { callback: v => formatCompactINR(v) } } }
+                }
+            });
+
+            // Chart 3: Scenarios
+            chartInstances.dashSc = new Chart(document.getElementById('dash-chart-scenarios'), {
+                type: 'bar',
+                data: {
+                    labels: ['Conservative', 'Base Case', 'Optimistic'],
+                    datasets: [
+                        { label: 'Investment FV', data: [sc.conservative.investmentPostTaxFV, sc.base.investmentPostTaxFV, sc.optimistic.investmentPostTaxFV], backgroundColor: '#4f46e5', borderRadius: 6 },
+                        { label: `${nw.years}Y Net Worth`, data: [sc.conservative.projectedNetWorth, sc.base.projectedNetWorth, sc.optimistic.projectedNetWorth], backgroundColor: '#10b981', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+                    scales: { y: { ticks: { callback: v => formatCompactINR(v) } } }
+                }
+            });
+        }
+
+        /* --- TAB 1: LOAN / EMI --- */
+        function renderLoan(root) {
+            const res = FinancialEngine.calculateLoan(state.loan);
+            const rows = state.loan.scheduleView === 'yearly' ? res.yearlySchedule : res.monthlySchedule;
+
+            root.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- INPUT PANEL -->
+                    <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4 h-fit">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h2 class="text-base font-bold text-slate-900">Loan &amp; Prepayment Inputs</h2>
+                            <p class="text-xs text-slate-500">Test 0% interest or extra prepayments to see instant savings.</p>
+                        </div>
+                        ${numberField('loan-principal', 'Loan Principal', state.loan.principal, { prefix: '₹', step: '50000' })}
+                        <div class="grid grid-cols-2 gap-3">
+                            ${numberField('loan-rate', 'Interest Rate (p.a.)', state.loan.annualRate, { suffix: '%', step: '0.1', max: '40' })}
+                            ${numberField('loan-tenure', 'Tenure (Years)', state.loan.tenureYears, { suffix: 'Yrs', step: '1', min: '1', max: '40' })}
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 space-y-3">
+                            <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Prepayment Strategy</div>
+                            ${numberField('loan-m-prepay', 'Monthly Extra Prepayment', state.loan.monthlyPrepay, { prefix: '₹', step: '1000' })}
+                            <div class="grid grid-cols-2 gap-3">
+                                ${numberField('loan-lump', 'One-Time Lump Sum', state.loan.lumpSumPrepay, { prefix: '₹', step: '25000' })}
+                                ${numberField('loan-lump-month', 'At Month #', state.loan.lumpSumMonth, { step: '1', min: '1', max: '480' })}
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- OUTPUT PANEL -->
+                    <section class="lg:col-span-8 space-y-6">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            ${kpiCard('Monthly EMI', formatINR(res.emi), `Base Tenure: ${res.tenureMonths} mos`, 'indigo')}
+                            ${kpiCard('Total Interest (Prepay)', formatCompactINR(res.totalInterestWithPrepay), `Without prepay: ${formatCompactINR(res.baseTotalInterest)}`, 'rose')}
+                            ${kpiCard('Interest Saved', formatCompactINR(res.interestSaved), `Total prepaid: ${formatCompactINR(res.totalPrepaid)}`, 'emerald')}
+                            ${kpiCard('Tenure Reduced', `${res.monthsSaved} mos`, `Paid off in ${res.monthsTaken} mos (${(res.monthsTaken/12).toFixed(1)} yrs)`, 'emerald')}
+                        </div>
+
+                        <!-- Chart -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                            <h3 class="text-sm font-bold text-slate-800 mb-3">Annual Principal vs. Interest &amp; Prepayment Breakdown</h3>
+                            <div class="chart-container"><canvas id="loan-chart"></canvas></div>
+                        </div>
+
+                        <!-- Amortisation Schedule -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <h3 class="text-sm font-bold text-slate-800">Amortisation Schedule</h3>
+                                <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+                                    <button type="button" id="btn-sched-yearly" class="px-3 py-1 rounded-lg cursor-pointer ${state.loan.scheduleView === 'yearly' ? 'bg-white text-indigo-600 shadow-2xs' : 'text-slate-600'}">Yearly</button>
+                                    <button type="button" id="btn-sched-monthly" class="px-3 py-1 rounded-lg cursor-pointer ${state.loan.scheduleView === 'monthly' ? 'bg-white text-indigo-600 shadow-2xs' : 'text-slate-600'}">Monthly</button>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto max-h-80 overflow-y-auto border border-slate-100 rounded-xl">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-50 text-slate-600 sticky top-0">
+                                        <tr>
+                                            <th class="px-3 py-2.5 font-semibold">${state.loan.scheduleView === 'yearly' ? 'Year' : 'Month'}</th>
+                                            <th class="px-3 py-2.5 font-semibold text-right">Principal</th>
+                                            <th class="px-3 py-2.5 font-semibold text-right">Interest</th>
+                                            <th class="px-3 py-2.5 font-semibold text-right">Prepayment</th>
+                                            <th class="px-3 py-2.5 font-semibold text-right">Closing Balance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        ${rows.map(r => `
+                                            <tr class="hover:bg-slate-50">
+                                                <td class="px-3 py-2 font-semibold text-slate-800">${state.loan.scheduleView === 'yearly' ? `Year ${r.period}` : `Month ${r.period}`}</td>
+                                                <td class="px-3 py-2 text-right text-slate-700">${formatINR(r.principal)}</td>
+                                                <td class="px-3 py-2 text-right text-rose-600">${formatINR(r.interest)}</td>
+                                                <td class="px-3 py-2 text-right text-emerald-600 font-medium">${formatINR(r.prepayment)}</td>
+                                                <td class="px-3 py-2 text-right font-semibold text-slate-900">${formatINR(r.closingBalance)}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        ${renderFormulaBox('Loan / EMI & Prepayment', [
+                            { term: 'Monthly EMI', desc: 'EMI = P × r × (1 + r)^n / [(1 + r)^n − 1], where P is principal, r is monthly interest rate (annual rate ÷ 12 ÷ 100), and n is total months. If interest rate is 0%, EMI simplifies to P ÷ n.' },
+                            { term: 'Prepayment Effect', desc: 'Every extra rupee paid goes 100% toward reducing the outstanding principal immediately. This lowers the interest charged in every subsequent month and shortens the loan tenure.' }
+                        ])}
+                    </section>
+                </div>
+            `;
+
+            // Bind inputs
+            const bind = (id, key) => {
+                document.getElementById(id).addEventListener('change', e => {
+                    state.loan[key] = Math.max(0, safeNum(e.target.value, 0));
+                    renderAll();
+                });
+            };
+            bind('loan-principal', 'principal');
+            bind('loan-rate', 'annualRate');
+            bind('loan-tenure', 'tenureYears');
+            bind('loan-m-prepay', 'monthlyPrepay');
+            bind('loan-lump', 'lumpSumPrepay');
+            bind('loan-lump-month', 'lumpSumMonth');
+
+            document.getElementById('btn-sched-yearly').addEventListener('click', () => { state.loan.scheduleView = 'yearly'; renderAll(); });
+            document.getElementById('btn-sched-monthly').addEventListener('click', () => { state.loan.scheduleView = 'monthly'; renderAll(); });
+
+            // Render Chart
+            chartInstances.loan = new Chart(document.getElementById('loan-chart'), {
+                type: 'bar',
+                data: {
+                    labels: res.yearlySchedule.map(y => `Yr ${y.period}`),
+                    datasets: [
+                        { label: 'Principal', data: res.yearlySchedule.map(y => Math.round(y.principal)), backgroundColor: '#4f46e5', stack: 'a' },
+                        { label: 'Prepayment', data: res.yearlySchedule.map(y => Math.round(y.prepayment)), backgroundColor: '#10b981', stack: 'a' },
+                        { label: 'Interest', data: res.yearlySchedule.map(y => Math.round(y.interest)), backgroundColor: '#f43f5e', stack: 'a' }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: {
+                        x: { stacked: true },
+                        y: { stacked: true, ticks: { callback: v => formatCompactINR(v) } }
+                    }
+                }
+            });
+        }
+
+        /* --- TAB 2: INVESTMENTS --- */
+        function renderInvestment(root) {
+            const res = FinancialEngine.calculateInvestment(state.investment, state.assumptions);
+
+            root.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- INPUTS -->
+                    <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4 h-fit">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h2 class="text-base font-bold text-slate-900">Investment &amp; Step-Up SIP</h2>
+                            <p class="text-xs text-slate-500">Combine lump sum with monthly SIP and annual step-up.</p>
+                        </div>
+                        ${numberField('inv-lump', 'Initial Lump Sum', state.investment.lumpSum, { prefix: '₹', step: '25000' })}
+                        ${numberField('inv-sip', 'Monthly SIP Amount', state.investment.monthlySip, { prefix: '₹', step: '1000' })}
+                        <div class="grid grid-cols-2 gap-3">
+                            ${numberField('inv-ret', 'Expected Return (p.a.)', state.investment.annualReturn, { suffix: '%', step: '0.5', max: '50' })}
+                            ${numberField('inv-yrs', 'Horizon (Years)', state.investment.years, { suffix: 'Yrs', step: '1', min: '1', max: '50' })}
+                        </div>
+                        ${numberField('inv-step', 'Annual SIP Step-Up', state.investment.stepUpPct, { suffix: '%', step: '1', max: '50' })}
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                            <div>
+                                <div class="text-xs font-semibold text-slate-800">Apply Equity LTCG Tax</div>
+                                <div class="text-[11px] text-slate-500">${state.assumptions.ltcgRate}% + ${state.assumptions.cessRate}% cess above ${formatCompactINR(state.assumptions.ltcgExemption)}</div>
+                            </div>
+                            <input id="inv-ltcg" type="checkbox" ${state.investment.applyLtcg ? 'checked' : ''} class="w-4 h-4 accent-indigo-600 rounded">
+                        </label>
+                    </section>
+
+                    <!-- OUTPUTS -->
+                    <section class="lg:col-span-8 space-y-6">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            ${kpiCard('Total Invested', formatCompactINR(res.totalInvested), `Lump sum + stepped-up SIPs`, 'slate')}
+                            ${kpiCard('Gross Future Value', formatCompactINR(res.grossFV), `Total Gains: ${formatCompactINR(res.totalGains)}`, 'indigo')}
+                            ${kpiCard('Estimated LTCG Tax', formatCompactINR(res.ltcgTax), state.investment.applyLtcg ? 'On gains above exemption' : 'LTCG toggle is OFF', 'amber')}
+                            ${kpiCard('Post-Tax Future Value', formatCompactINR(res.postTaxFV), `Net wealth created`, 'emerald')}
+                            ${kpiCard('Inflation-Adjusted Value', formatCompactINR(res.realFV), `In today's purchasing power (${state.assumptions.generalInflation}% inf.)`, 'slate')}
+                            ${kpiCard('Wealth Multiplier', `${res.totalInvested > 0 ? (res.postTaxFV / res.totalInvested).toFixed(2) : '0.00'}x`, `Post-tax value ÷ invested`, 'emerald')}
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                            <h3 class="text-sm font-bold text-slate-800 mb-3">Year-by-Year Wealth Accumulation</h3>
+                            <div class="chart-container"><canvas id="inv-chart"></canvas></div>
+                        </div>
+
+                        ${renderFormulaBox('Step-Up SIP & LTCG Tax', [
+                            { term: 'Monthly Compounding', desc: 'Each month, your current SIP is added to the portfolio and compounded at (Annual Return ÷ 12). At the start of every new year, the monthly SIP increases by your Step-Up percentage.' },
+                            { term: 'Equity LTCG Tax (India)', desc: 'Long-term capital gains above the annual exemption (default ₹1,25,000) are taxed at the editable LTCG rate (default 12.5%) plus Health & Education Cess (4%).' },
+                            { term: 'Real (Inflation-Adjusted) Value', desc: 'Post-Tax Future Value ÷ (1 + Inflation Rate)^Years. This shows what your future corpus is worth in today’s rupees.' }
+                        ])}
+                    </section>
+                </div>
+            `;
+
+            const bind = (id, key) => {
+                document.getElementById(id).addEventListener('change', e => {
+                    state.investment[key] = Math.max(0, safeNum(e.target.value, 0));
+                    renderAll();
+                });
+            };
+            bind('inv-lump', 'lumpSum');
+            bind('inv-sip', 'monthlySip');
+            bind('inv-ret', 'annualReturn');
+            bind('inv-yrs', 'years');
+            bind('inv-step', 'stepUpPct');
+            document.getElementById('inv-ltcg').addEventListener('change', e => {
+                state.investment.applyLtcg = e.target.checked;
+                renderAll();
+            });
+
+            chartInstances.inv = new Chart(document.getElementById('inv-chart'), {
+                type: 'bar',
+                data: {
+                    labels: res.yearlySeries.map(y => `Yr ${y.year}`),
+                    datasets: [
+                        { label: 'Total Invested', data: res.yearlySeries.map(y => Math.round(y.invested)), backgroundColor: '#94a3b8', stack: 'w' },
+                        { label: 'Investment Gains', data: res.yearlySeries.map(y => Math.round(y.gains)), backgroundColor: '#10b981', stack: 'w' }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: {
+                        x: { stacked: true },
+                        y: { stacked: true, ticks: { callback: v => formatCompactINR(v) } }
+                    }
+                }
+            });
+        }
+
+        /* --- TAB 3: RETIREMENT PLANNER --- */
+        function renderRetirement(root) {
+            const res = FinancialEngine.calculateRetirement(state.retirement);
+
+            root.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- INPUTS -->
+                    <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4 h-fit">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h2 class="text-base font-bold text-slate-900">Retirement Assumptions</h2>
+                            <p class="text-xs text-slate-500">Inflation-adjusted corpus &amp; monthly SIP required today.</p>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            ${numberField('ret-cur-age', 'Current Age', state.retirement.currentAge, { min: '18', max: '80' })}
+                            ${numberField('ret-age', 'Retire Age', state.retirement.retirementAge, { min: '25', max: '85' })}
+                            ${numberField('ret-life', 'Life Exp.', state.retirement.lifeExpectancy, { min: '50', max: '105' })}
+                        </div>
+                        ${numberField('ret-exp', 'Current Monthly Expenses', state.retirement.currentMonthlyExpense, { prefix: '₹', step: '5000' })}
+                        ${numberField('ret-existing', 'Existing Retirement Corpus', state.retirement.existingCorpus, { prefix: '₹', step: '50000' })}
+                        <div class="grid grid-cols-2 gap-3">
+                            ${numberField('ret-pre', 'Pre-Ret Return', state.retirement.preRetReturn, { suffix: '%', step: '0.5' })}
+                            ${numberField('ret-post', 'Post-Ret Return', state.retirement.postRetReturn, { suffix: '%', step: '0.5' })}
+                        </div>
+                        ${numberField('ret-inf', 'Expected Inflation', state.retirement.inflationOverride, { suffix: '%', step: '0.5' })}
+                    </section>
+
+                    <!-- OUTPUTS -->
+                    <section class="lg:col-span-8 space-y-6">
+                        ${res.errors.length ? `
+                            <div class="bg-rose-50 border border-rose-300 text-rose-800 rounded-2xl p-4 text-sm font-medium">
+                                ${res.errors.join(' ')}
+                            </div>
+                        ` : ''}
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            ${kpiCard(`Monthly Expense at Age ${state.retirement.retirementAge}`, formatINR(res.monthlyExpAtRet), `In ${res.yearsToRetire} yrs @ ${state.retirement.inflationOverride}% inflation`, 'amber')}
+                            ${kpiCard('Target Corpus Needed', formatCompactINR(res.corpusNeeded), `Funds ${res.yearsInRetirement} yrs (Real return: ${formatPct(res.realPostRetPct, 2)})`, 'indigo')}
+                            ${kpiCard('Required Monthly SIP', formatINR(res.requiredSip) + '/mo', `To bridge ${formatCompactINR(res.netGap)} gap`, 'emerald')}
+                            ${kpiCard('FV of Existing Corpus', formatCompactINR(res.fvExisting), `Current ${formatCompactINR(state.retirement.existingCorpus)} @ ${state.retirement.preRetReturn}%`, 'slate')}
+                            ${kpiCard('Net Corpus Gap', formatCompactINR(res.netGap), `Target minus existing corpus FV`, 'rose')}
+                            ${kpiCard('Retirement Horizon', `${res.yearsInRetirement} Years`, `From age ${state.retirement.retirementAge} to ${state.retirement.lifeExpectancy}`, 'slate')}
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                            <h3 class="text-sm font-bold text-slate-800 mb-3">Corpus Accumulation &amp; Post-Retirement Drawdown</h3>
+                            <div class="chart-container"><canvas id="ret-chart"></canvas></div>
+                        </div>
+
+                        ${renderFormulaBox('Retirement Corpus & Real Return', [
+                            { term: 'Future Monthly Expense', desc: 'Current Monthly Expenses × (1 + Inflation)^(Years to Retire).' },
+                            { term: 'Post-Retirement Real Return', desc: '[(1 + Post-Retirement Return) ÷ (1 + Inflation)] − 1. If post-retirement return equals inflation (0% real return), the corpus needed is simply Annual Expense at Retirement × Years in Retirement.' },
+                            { term: 'Required Monthly SIP', desc: 'We subtract the future value of your existing corpus from the target corpus, then solve for the monthly SIP needed at your pre-retirement return rate.' }
+                        ])}
+                    </section>
+                </div>
+            `;
+
+            const bind = (id, key) => {
+                document.getElementById(id).addEventListener('change', e => {
+                    state.retirement[key] = Math.max(0, safeNum(e.target.value, 0));
+                    renderAll();
+                });
+            };
+            bind('ret-cur-age', 'currentAge');
+            bind('ret-age', 'retirementAge');
+            bind('ret-life', 'lifeExpectancy');
+            bind('ret-exp', 'currentMonthlyExpense');
+            bind('ret-existing', 'existingCorpus');
+            bind('ret-pre', 'preRetReturn');
+            bind('ret-post', 'postRetReturn');
+            bind('ret-inf', 'inflationOverride');
+
+            chartInstances.ret = new Chart(document.getElementById('ret-chart'), {
+                type: 'line',
+                data: {
+                    labels: res.trajectory.map(t => `Age ${t.age}`),
+                    datasets: [{
+                        label: 'Projected Retirement Corpus',
+                        data: res.trajectory.map(t => Math.round(t.balance)),
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79,70,229,0.12)',
+                        fill: true,
+                        tension: 0.25,
+                        pointRadius: 2
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { ticks: { callback: v => formatCompactINR(v) } } }
+                }
+            });
+        }
+
+        /* --- TAB 4: BUDGET & FY 2026-27 TAX --- */
+        function renderBudget(root) {
+            const res = FinancialEngine.calculateBudget(state.budget, state.assumptions);
+            const t = res.tax;
+
+            root.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- INPUTS -->
+                    <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4 h-fit">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h2 class="text-base font-bold text-slate-900">Income, Tax Regime &amp; Expenses</h2>
+                            <p class="text-xs text-slate-500">FY 2026–27 India tax rules with editable slabs in Global Assumptions.</p>
+                        </div>
+
+                        ${numberField('bud-salary', 'Gross Annual Salary', state.budget.grossSalary, { prefix: '₹', step: '50000' })}
+                        ${numberField('bud-other', 'Other Annual Income', state.budget.otherIncome, { prefix: '₹', step: '10000' })}
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Income Tax Regime (FY 2026–27)</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" id="btn-reg-new" class="py-2 px-3 rounded-xl text-xs font-semibold border cursor-pointer ${state.budget.regime === 'new' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300'}">New Regime (Default)</button>
+                                <button type="button" id="btn-reg-old" class="py-2 px-3 rounded-xl text-xs font-semibold border cursor-pointer ${state.budget.regime === 'old' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300'}">Old Regime</button>
+                            </div>
+                        </div>
+
+                        ${state.budget.regime === 'old' ? `
+                            <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2.5">
+                                <div class="text-xs font-bold text-amber-800">Old Regime Deductions (Annual)</div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    ${numberField('ded-80c', 'Sec 80C', state.budget.oldDeductions.sec80C, { prefix: '₹', step: '10000' })}
+                                    ${numberField('ded-80d', 'Sec 80D', state.budget.oldDeductions.sec80D, { prefix: '₹', step: '5000' })}
+                                    ${numberField('ded-hra', 'HRA Exemption', state.budget.oldDeductions.hra, { prefix: '₹', step: '10000' })}
+                                    ${numberField('ded-24b', 'Sec 24(b) Loan', state.budget.oldDeductions.sec24b, { prefix: '₹', step: '10000' })}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <div class="pt-2 border-t border-slate-100 space-y-3">
+                            <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Monthly Expenses</div>
+                            ${numberField('exp-housing', 'Rent / Housing', state.budget.expenses.housing, { prefix: '₹', step: '1000' })}
+                            ${numberField('exp-groceries', 'Groceries & Utilities', state.budget.expenses.groceries, { prefix: '₹', step: '1000' })}
+                            ${numberField('exp-lifestyle', 'Lifestyle & Dining', state.budget.expenses.lifestyle, { prefix: '₹', step: '1000' })}
+                            ${numberField('exp-transport', 'Transport & Misc', state.budget.expenses.transport, { prefix: '₹', step: '1000' })}
+                            ${numberField('exp-ins', 'Insurance / EMI', state.budget.expenses.insuranceEmi, { prefix: '₹', step: '1000' })}
+                        </div>
+                    </section>
+
+                    <!-- OUTPUTS -->
+                    <section class="lg:col-span-8 space-y-6">
+                        ${res.isDeficit ? `
+                            <div class="bg-rose-50 border border-rose-300 text-rose-800 rounded-2xl p-4 flex items-center gap-3">
+                                <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                <div class="text-sm"><strong>Monthly Deficit Warning:</strong> You are spending <strong>${formatINR(Math.abs(res.monthlySurplus))}</strong> more than your monthly take-home pay.</div>
+                            </div>
+                        ` : ''}
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            ${kpiCard('Monthly Take-Home', formatINR(t.netMonthlyIncome), `Annual: ${formatCompactINR(t.netAnnualIncome)}`, 'indigo')}
+                            ${kpiCard('Monthly Expenses', formatINR(res.totalMonthlyExpenses), `Annual: ${formatCompactINR(res.totalMonthlyExpenses * 12)}`, 'slate')}
+                            ${kpiCard('Monthly Surplus', formatINR(res.monthlySurplus), `Savings Rate: ${formatPct(res.savingsRate)}`, res.isDeficit ? 'rose' : 'emerald')}
+                            ${kpiCard('FY 2026–27 Tax', formatINR(t.totalTax), `${formatINR(t.monthlyTax)}/mo (${formatPct(t.effectiveTaxRate)})`, 'amber')}
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Slab Breakdown Table -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                                <h3 class="text-sm font-bold text-slate-800 mb-3">FY 2026–27 Tax Computation</h3>
+                                <div class="space-y-1.5 text-xs mb-3 pb-3 border-b border-slate-100">
+                                    <div class="flex justify-between"><span class="text-slate-500">Gross Income</span><span class="font-semibold">${formatINR(t.totalGross)}</span></div>
+                                    <div class="flex justify-between"><span class="text-slate-500">Standard Deduction</span><span class="font-semibold text-emerald-600">− ${formatINR(t.stdDed)}</span></div>
+                                    ${t.chapter6A > 0 ? `<div class="flex justify-between"><span class="text-slate-500">Chapter VI-A / HRA / 24(b)</span><span class="font-semibold text-emerald-600">− ${formatINR(t.chapter6A)}</span></div>` : ''}
+                                    <div class="flex justify-between pt-1 font-bold text-slate-900"><span>Taxable Income</span><span>${formatINR(t.taxableIncome)}</span></div>
+                                </div>
+                                <table class="w-full text-xs">
+                                    <thead class="text-slate-500 border-b border-slate-100">
+                                        <tr><th class="py-1.5 text-left">Slab</th><th class="py-1.5 text-right">Rate</th><th class="py-1.5 text-right">Tax</th></tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-50">
+                                        ${t.slabBreakdown.map(s => `
+                                            <tr>
+                                                <td class="py-1.5 text-slate-700">${s.range}</td>
+                                                <td class="py-1.5 text-right text-slate-500">${s.rate}%</td>
+                                                <td class="py-1.5 text-right font-medium">${formatINR(s.tax)}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                                <div class="mt-3 pt-2 border-t border-slate-100 space-y-1 text-xs">
+                                    ${t.rebate > 0 ? `<div class="flex justify-between text-emerald-600"><span>Sec 87A Rebate</span><span>− ${formatINR(t.rebate)}</span></div>` : ''}
+                                    ${t.marginalRelief > 0 ? `<div class="flex justify-between text-emerald-600"><span>Marginal Relief</span><span>− ${formatINR(t.marginalRelief)}</span></div>` : ''}
+                                    ${t.surcharge > 0 ? `<div class="flex justify-between text-amber-700"><span>Surcharge (${t.surchargeRate}%)</span><span>+ ${formatINR(t.surcharge)}</span></div>` : ''}
+                                    <div class="flex justify-between text-slate-600"><span>Health &amp; Ed. Cess (${state.assumptions.cessRate}%)</span><span>+ ${formatINR(t.cess)}</span></div>
+                                    <div class="flex justify-between font-bold text-slate-900 text-sm pt-1"><span>Total Annual Tax</span><span>${formatINR(t.totalTax)}</span></div>
+                                </div>
+                            </div>
+
+                            <!-- Expense Doughnut -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                                <h3 class="text-sm font-bold text-slate-800 mb-3">Monthly Expense Distribution</h3>
+                                <div class="chart-container"><canvas id="budget-chart"></canvas></div>
+                            </div>
+                        </div>
+
+                        ${renderFormulaBox('FY 2026–27 Tax & Savings Rate', [
+                            { term: 'New Regime (FY 2026–27)', desc: 'Applies ₹75,000 standard deduction on salary, progressive slabs from 0% to 30%, Section 87A rebate up to ₹60,000 for taxable income ≤ ₹12,00,000 (with marginal relief above ₹12L), surcharge on high incomes, and 4% cess.' },
+                            { term: 'Savings Rate', desc: '(Monthly Net Take-Home − Monthly Expenses) ÷ Monthly Net Take-Home × 100. If income is ₹0, savings rate safely defaults to 0%.' }
+                        ])}
+                    </section>
+                </div>
+            `;
+
+            const bindBud = (id, key) => {
+                document.getElementById(id).addEventListener('change', e => {
+                    state.budget[key] = Math.max(0, safeNum(e.target.value, 0));
+                    renderAll();
+                });
+            };
+            bindBud('bud-salary', 'grossSalary');
+            bindBud('bud-other', 'otherIncome');
+
+            document.getElementById('btn-reg-new').addEventListener('click', () => { state.budget.regime = 'new'; renderAll(); });
+            document.getElementById('btn-reg-old').addEventListener('click', () => { state.budget.regime = 'old'; renderAll(); });
+
+            if (state.budget.regime === 'old') {
+                ['sec80C', 'sec80D', 'hra', 'sec24b'].forEach((k, idx) => {
+                    const ids = ['ded-80c', 'ded-80d', 'ded-hra', 'ded-24b'];
+                    document.getElementById(ids[idx]).addEventListener('change', e => {
+                        state.budget.oldDeductions[k] = Math.max(0, safeNum(e.target.value, 0));
+                        renderAll();
+                    });
+                });
+            }
+
+            const expMap = [
+                ['exp-housing', 'housing'],
+                ['exp-groceries', 'groceries'],
+                ['exp-lifestyle', 'lifestyle'],
+                ['exp-transport', 'transport'],
+                ['exp-ins', 'insuranceEmi']
+            ];
+            expMap.forEach(([id, key]) => {
+                document.getElementById(id).addEventListener('change', e => {
+                    state.budget.expenses[key] = Math.max(0, safeNum(e.target.value, 0));
+                    renderAll();
+                });
+            });
+
+            const exp = state.budget.expenses;
+            chartInstances.budget = new Chart(document.getElementById('budget-chart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Housing', 'Groceries', 'Lifestyle', 'Transport', 'Insurance/EMI'],
+                    datasets: [{
+                        data: [exp.housing, exp.groceries, exp.lifestyle, exp.transport, exp.insuranceEmi],
+                        backgroundColor: ['#4f46e5', '#10b981', '#f59e0b', '#06b6d4', '#f43f5e'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+                }
+            });
+        }
+
+        /* --- TAB 5: NET WORTH & PROJECTION --- */
+        function renderNetWorth(root) {
+            const res = FinancialEngine.calculateNetWorth(state.netWorth);
+
+            root.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- INPUTS -->
+                    <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-5 h-fit">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <div>
+                                <h2 class="text-base font-bold text-slate-900">Assets &amp; Liabilities</h2>
+                                <p class="text-xs text-slate-500">Edit values and annual growth / paydown rates.</p>
+                            </div>
+                            <div class="w-24">
+                                ${numberField('nw-years', 'Horizon (Yrs)', state.netWorth.projectionYears, { min: '1', max: '40' })}
+                            </div>
+                        </div>
+
+                        <!-- Assets -->
+                        <div class="space-y-2.5">
+                            <div class="text-xs font-bold uppercase tracking-wider text-emerald-600">Assets (Value &amp; Annual Growth %)</div>
+                            ${state.netWorth.assets.map((a, i) => `
+                                <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <div class="col-span-5 text-xs font-semibold text-slate-800">${a.name}</div>
+                                    <div class="col-span-4">
+                                        <input data-nw-asset-val="${i}" type="number" value="${a.value}" step="50000" min="0"
+                                            class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold">
+                                    </div>
+                                    <div class="col-span-3 relative">
+                                        <input data-nw-asset-rate="${i}" type="number" value="${a.growthRate}" step="0.5"
+                                            class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 pr-5 text-xs font-semibold">
+                                        <span class="absolute right-2 top-1.5 text-[11px] text-slate-400">%</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <!-- Liabilities -->
+                        <div class="space-y-2.5">
+                            <div class="text-xs font-bold uppercase tracking-wider text-rose-600">Liabilities (Balance &amp; Annual Paydown %)</div>
+                            ${state.netWorth.liabilities.map((l, i) => `
+                                <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <div class="col-span-5 text-xs font-semibold text-slate-800">${l.name}</div>
+                                    <div class="col-span-4">
+                                        <input data-nw-liab-val="${i}" type="number" value="${l.value}" step="50000" min="0"
+                                            class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold">
+                                    </div>
+                                    <div class="col-span-3 relative">
+                                        <input data-nw-liab-rate="${i}" type="number" value="${l.paydownRate}" step="1" min="0" max="100"
+                                            class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 pr-5 text-xs font-semibold">
+                                        <span class="absolute right-2 top-1.5 text-[11px] text-slate-400">%</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+
+                    <!-- OUTPUTS -->
+                    <section class="lg:col-span-7 space-y-6">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            ${kpiCard('Total Assets', formatCompactINR(res.currentAssets), `Year ${res.years}: ${formatCompactINR(res.projectedAssets)}`, 'emerald')}
+                            ${kpiCard('Total Liabilities', formatCompactINR(res.currentLiabilities), `Year ${res.years}: ${formatCompactINR(res.projectedLiabilities)}`, 'rose')}
+                            ${kpiCard('Current Net Worth', formatCompactINR(res.currentNetWorth), `Debt/Asset: ${formatPct(res.debtToAssetRatio)}`, 'indigo')}
+                            ${kpiCard(`Year ${res.years} Net Worth`, formatCompactINR(res.projectedNetWorth), `Growth: ${res.currentNetWorth > 0 ? (res.projectedNetWorth / res.currentNetWorth).toFixed(2) + 'x' : 'N/A'}`, 'emerald')}
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                            <h3 class="text-sm font-bold text-slate-800 mb-3">${res.years}-Year Net Worth Projection</h3>
+                            <div class="chart-container"><canvas id="nw-chart"></canvas></div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                            <h3 class="text-sm font-bold text-slate-800 mb-3">Year-by-Year Balance Sheet Projection</h3>
+                            <div class="overflow-x-auto max-h-64 overflow-y-auto border border-slate-100 rounded-xl">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-50 text-slate-600 sticky top-0">
+                                        <tr>
+                                            <th class="px-3 py-2 font-semibold">Year</th>
+                                            <th class="px-3 py-2 font-semibold text-right">Total Assets</th>
+                                            <th class="px-3 py-2 font-semibold text-right">Total Liabilities</th>
+                                            <th class="px-3 py-2 font-semibold text-right">Net Worth</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        ${res.series.map(s => `
+                                            <tr class="hover:bg-slate-50">
+                                                <td class="px-3 py-2 font-semibold">Year ${s.year}</td>
+                                                <td class="px-3 py-2 text-right text-emerald-700">${formatCompactINR(s.assets)}</td>
+                                                <td class="px-3 py-2 text-right text-rose-600">${formatCompactINR(s.liabilities)}</td>
+                                                <td class="px-3 py-2 text-right font-bold text-slate-900">${formatCompactINR(s.netWorth)}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        ${renderFormulaBox('Net Worth & Multi-Year Projection', [
+                            { term: 'Net Worth', desc: 'Total Assets − Total Liabilities.' },
+                            { term: 'Projection Model', desc: 'Each asset compounds annually at its own growth rate: Value × (1 + Growth Rate)^Year. Each liability reduces annually by its paydown rate: Balance × (1 − Paydown Rate)^Year.' }
+                        ])}
+                    </section>
+                </div>
+            `;
+
+            document.getElementById('nw-years').addEventListener('change', e => {
+                state.netWorth.projectionYears = Math.max(1, Math.min(40, Math.round(safeNum(e.target.value, 10))));
+                renderAll();
+            });
+            root.querySelectorAll('[data-nw-asset-val]').forEach(el => {
+                el.addEventListener('change', e => {
+                    state.netWorth.assets[el.dataset.nwAssetVal].value = Math.max(0, safeNum(e.target.value, 0));
+                    renderAll();
+                });
+            });
+            root.querySelectorAll('[data-nw-asset-rate]').forEach(el => {
+                el.addEventListener('change', e => {
+                    state.netWorth.assets[el.dataset.nwAssetRate].growthRate = safeNum(e.target.value, 0);
+                    renderAll();
+                });
+            });
+            root.querySelectorAll('[data-nw-liab-val]').forEach(el => {
+                el.addEventListener('change', e => {
+                    state.netWorth.liabilities[el.dataset.nwLiabVal].value = Math.max(0, safeNum(e.target.value, 0));
+                    renderAll();
+                });
+            });
+            root.querySelectorAll('[data-nw-liab-rate]').forEach(el => {
+                el.addEventListener('change', e => {
+                    state.netWorth.liabilities[el.dataset.nwLiabRate].paydownRate = Math.max(0, Math.min(100, safeNum(e.target.value, 0)));
+                    renderAll();
+                });
+            });
+
+            chartInstances.nw = new Chart(document.getElementById('nw-chart'), {
+                type: 'line',
+                data: {
+                    labels: res.series.map(d => `Yr ${d.year}`),
+                    datasets: [
+                        { label: 'Assets', data: res.series.map(d => Math.round(d.assets)), borderColor: '#10b981', tension: 0.3 },
+                        { label: 'Net Worth', data: res.series.map(d => Math.round(d.netWorth)), borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,0.1)', fill: true, tension: 0.3 },
+                        { label: 'Liabilities', data: res.series.map(d => Math.round(d.liabilities)), borderColor: '#e11d48', borderDash: [4, 4], tension: 0.3 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { ticks: { callback: v => formatCompactINR(v) } } }
+                }
+            });
+        }
+
+        /* --- TAB 6: SCENARIOS --- */
+        function renderScenarios(root) {
+            const res = FinancialEngine.calculateScenarios(state);
+            const keys = ['conservative', 'base', 'optimistic'];
+            const badgeColors = {
+                conservative: 'bg-amber-100 text-amber-800',
+                base: 'bg-indigo-100 text-indigo-800',
+                optimistic: 'bg-emerald-100 text-emerald-800'
+            };
+
+            root.innerHTML = `
+                <div class="space-y-6">
+                    <!-- Editable Scenario Assumptions Table -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                        <h2 class="text-base font-bold text-slate-900 mb-1">Scenario Assumptions (Editable)</h2>
+                        <p class="text-xs text-slate-500 mb-4">Compare Conservative, Base, and Optimistic market conditions side by side across your Investments, Retirement, and Net Worth.</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-50 text-slate-600">
+                                    <tr>
+                                        <th class="px-4 py-2.5 font-semibold">Scenario</th>
+                                        <th class="px-4 py-2.5 font-semibold">Expected Return (% p.a.)</th>
+                                        <th class="px-4 py-2.5 font-semibold">Inflation (% p.a.)</th>
+                                        <th class="px-4 py-2.5 font-semibold">Annual SIP Step-Up (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    ${keys.map(k => `
+                                        <tr>
+                                            <td class="px-4 py-2.5"><span class="px-2.5 py-1 rounded-full font-bold ${badgeColors[k]}">${state.scenarios[k].label}</span></td>
+                                            <td class="px-4 py-2.5"><input data-sc-key="${k}" data-sc-field="annualReturn" type="number" step="0.5" value="${state.scenarios[k].annualReturn}" class="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold"></td>
+                                            <td class="px-4 py-2.5"><input data-sc-key="${k}" data-sc-field="inflation" type="number" step="0.5" value="${state.scenarios[k].inflation}" class="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold"></td>
+                                            <td class="px-4 py-2.5"><input data-sc-key="${k}" data-sc-field="stepUpPct" type="number" step="1" value="${state.scenarios[k].stepUpPct}" class="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold"></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Side-by-Side Comparison Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        ${keys.map(k => {
+                            const r = res[k];
+                            return `
+                                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeColors[k]}">${r.label}</span>
+                                        <span class="text-xs text-slate-500">${r.assumptions.annualReturn}% ret &bull; ${r.assumptions.inflation}% inf</span>
+                                    </div>
+                                    <div class="space-y-2.5 pt-2 border-t border-slate-100 text-sm">
+                                        <div class="flex justify-between"><span class="text-slate-500">Investment Post-Tax FV</span><span class="font-bold text-slate-900">${formatCompactINR(r.investmentPostTaxFV)}</span></div>
+                                        <div class="flex justify-between"><span class="text-slate-500">Retirement Corpus Needed</span><span class="font-bold text-indigo-700">${formatCompactINR(r.retirementCorpus)}</span></div>
+                                        <div class="flex justify-between"><span class="text-slate-500">Required Retirement SIP</span><span class="font-bold text-rose-600">${formatINR(r.retirementSip)}/mo</span></div>
+                                        <div class="flex justify-between"><span class="text-slate-500">${state.netWorth.projectionYears}-Yr Net Worth</span><span class="font-bold text-emerald-700">${formatCompactINR(r.projectedNetWorth)}</span></div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Grouped Bar Chart -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                        <h3 class="text-sm font-bold text-slate-800 mb-3">Side-by-Side Wealth Comparison Across Scenarios</h3>
+                        <div class="chart-container"><canvas id="sc-chart"></canvas></div>
+                    </div>
+
+                    ${renderFormulaBox('Scenario Stress Testing', [
+                        { term: 'How Scenarios Work', desc: 'Each scenario runs the exact same Pure Calculation Engine using your current module inputs, overriding only Expected Return, Inflation, and Annual SIP Step-Up so you can see sensitivity to market conditions.' }
+                    ])}
+                </div>
+            `;
+
+            root.querySelectorAll('[data-sc-key]').forEach(el => {
+                el.addEventListener('change', e => {
+                    const k = el.dataset.scKey;
+                    const f = el.dataset.scField;
+                    state.scenarios[k][f] = Math.max(0, safeNum(e.target.value, 0));
+                    renderAll();
+                });
+            });
+
+            chartInstances.sc = new Chart(document.getElementById('sc-chart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Investment Post-Tax FV', 'Retirement Corpus Needed', `${state.netWorth.projectionYears}-Yr Projected Net Worth`],
+                    datasets: [
+                        { label: 'Conservative', data: [res.conservative.investmentPostTaxFV, res.conservative.retirementCorpus, res.conservative.projectedNetWorth], backgroundColor: '#f59e0b', borderRadius: 6 },
+                        { label: 'Base Case', data: [res.base.investmentPostTaxFV, res.base.retirementCorpus, res.base.projectedNetWorth], backgroundColor: '#4f46e5', borderRadius: 6 },
+                        { label: 'Optimistic', data: [res.optimistic.investmentPostTaxFV, res.optimistic.retirementCorpus, res.optimistic.projectedNetWorth], backgroundColor: '#10b981', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { ticks: { callback: v => formatCompactINR(v) } } }
+                }
+            });
+        }
+
+        /* =====================================================================
+           6. GLOBAL ASSUMPTIONS MODAL RENDERER
+        ===================================================================== */
+        function renderAssumptionsModal() {
+            const a = state.assumptions;
+            const body = document.getElementById('assumptions-body');
+            body.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    ${numberField('ga-inf', 'General Inflation (%)', a.generalInflation, { suffix: '%', step: '0.5' })}
+                    ${numberField('ga-ltcg-rate', 'Equity LTCG Rate (%)', a.ltcgRate, { suffix: '%', step: '0.5' })}
+                    ${numberField('ga-ltcg-ex', 'LTCG Exemption (₹)', a.ltcgExemption, { prefix: '₹', step: '5000' })}
+                    ${numberField('ga-cess', 'Health & Ed. Cess (%)', a.cessRate, { suffix: '%', step: '0.5' })}
+                </div>
+
+                <!-- New Regime -->
+                <div class="border border-slate-200 rounded-xl p-4 space-y-3">
+                    <div class="text-sm font-bold text-indigo-700">FY 2026–27 New Tax Regime (Default)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        ${numberField('ga-new-std', 'Standard Deduction', a.newRegime.stdDeduction, { prefix: '₹', step: '5000' })}
+                        ${numberField('ga-new-reb-lim', 'Sec 87A Rebate Limit', a.newRegime.rebateLimit, { prefix: '₹', step: '50000' })}
+                        ${numberField('ga-new-reb-max', 'Max 87A Rebate', a.newRegime.maxRebate, { prefix: '₹', step: '5000' })}
+                    </div>
+                    <div class="text-xs font-semibold text-slate-500 pt-1">Editable New Regime Slabs (Rate %)</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        ${a.newRegime.slabs.map((s, idx) => `
+                            <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                                <div class="text-[11px] text-slate-500">${s.upTo === Infinity ? 'Above ₹24L' : `Up to ${formatCompactINR(s.upTo)}`}</div>
+                                <input data-new-slab="${idx}" type="number" value="${s.rate}" step="1" min="0" max="50"
+                                    class="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-bold">
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Old Regime -->
+                <div class="border border-slate-200 rounded-xl p-4 space-y-3">
+                    <div class="text-sm font-bold text-slate-800">FY 2026–27 Old Tax Regime</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        ${numberField('ga-old-std', 'Standard Deduction', a.oldRegime.stdDeduction, { prefix: '₹', step: '5000' })}
+                        ${numberField('ga-old-reb-lim', 'Sec 87A Rebate Limit', a.oldRegime.rebateLimit, { prefix: '₹', step: '25000' })}
+                        ${numberField('ga-old-reb-max', 'Max 87A Rebate', a.oldRegime.maxRebate, { prefix: '₹', step: '2500' })}
+                    </div>
+                </div>
+            `;
+
+            const bindGA = (id, fn) => {
+                document.getElementById(id).addEventListener('change', e => {
+                    fn(Math.max(0, safeNum(e.target.value, 0)));
+                    renderAll();
+                });
+            };
+            bindGA('ga-inf', v => { state.assumptions.generalInflation = v; });
+            bindGA('ga-ltcg-rate', v => { state.assumptions.ltcgRate = v; });
+            bindGA('ga-ltcg-ex', v => { state.assumptions.ltcgExemption = v; });
+            bindGA('ga-cess', v => { state.assumptions.cessRate = v; });
+            bindGA('ga-new-std', v => { state.assumptions.newRegime.stdDeduction = v; });
+            bindGA('ga-new-reb-lim', v => { state.assumptions.newRegime.rebateLimit = v; });
+            bindGA('ga-new-reb-max', v => { state.assumptions.newRegime.maxRebate = v; });
+            bindGA('ga-old-std', v => { state.assumptions.oldRegime.stdDeduction = v; });
+            bindGA('ga-old-reb-lim', v => { state.assumptions.oldRegime.rebateLimit = v; });
+            bindGA('ga-old-reb-max', v => { state.assumptions.oldRegime.maxRebate = v; });
+
+            body.querySelectorAll('[data-new-slab]').forEach(el => {
+                el.addEventListener('change', e => {
+                    state.assumptions.newRegime.slabs[el.dataset.newSlab].rate = Math.max(0, safeNum(e.target.value, 0));
+                    renderAll();
+                });
+            });
+        }
+
+        /* =====================================================================
+           7. MASTER RENDER & EVENT WIRING
+        ===================================================================== */
+        function renderAll() {
+            destroyCharts();
+            renderTabs();
+            const root = document.getElementById('app-root');
+            switch (state.activeTab) {
+                case 'dashboard':  renderDashboard(root); break;
+                case 'loan':       renderLoan(root); break;
+                case 'investment': renderInvestment(root); break;
+                case 'retirement': renderRetirement(root); break;
+                case 'budget':     renderBudget(root); break;
+                case 'networth':   renderNetWorth(root); break;
+                case 'scenarios':  renderScenarios(root); break;
+            }
+        }
+
+        // Modal & Reset controls
+        const modal = document.getElementById('assumptions-modal');
+        const openModal = () => { renderAssumptionsModal(); modal.classList.remove('hidden'); };
+        const closeModal = () => { modal.classList.add('hidden'); };
+
+        document.getElementById('btn-open-assumptions').addEventListener('click', openModal);
+        document.getElementById('btn-close-assumptions').addEventListener('click', closeModal);
+        document.getElementById('btn-done-assumptions').addEventListener('click', closeModal);
+        document.getElementById('assumptions-backdrop').addEventListener('click', closeModal);
+
+        document.getElementById('btn-reset-defaults').addEventListener('click', () => {
+            const currentTab = state.activeTab;
+            state = deepClone(DEFAULT_STATE);
+            state.activeTab = currentTab;
+            renderAll();
+            showToast('Reset all modules to verified worked examples');
+        });
+
+        // Initial boot
+        window.addEventListener('DOMContentLoaded', renderAll);
+    })();
+    </script>
+</body>
+</html>
